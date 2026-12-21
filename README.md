@@ -10,8 +10,9 @@ Copiloto de escopo e precificação para software houses pequenas e médias: o t
 - Tailwind CSS 4
 - Postgres 16 + pgvector + Drizzle ORM
 - Better Auth (e-mail/senha + sessão)
+- Gemini via AI SDK 5 (Google AI Studio, free tier)
 - Vitest para testes
-- (próximas etapas) Gemini via AI SDK, MCP, `@react-pdf/renderer`
+- (próximas etapas) MCP, `@react-pdf/renderer`
 
 ## Como rodar
 
@@ -59,6 +60,16 @@ pnpm build
 - `/settings` permite editar nome e cor da marca, overhead, impostos, margem, contingência, duração da sprint, horas semanais por pessoa, rate card e pessoas sugeridas por papel.
 - `PATCH /api/settings` valida com Zod (margem + imposto < 100%), confere que todos os papéis pertencem à organização da sessão e responde **403** no tenant demo (somente leitura).
 
+## IA: Gemini com saída estruturada
+
+- `clarifyBriefing` faz **1 chamada** e devolve até 4 perguntas de clarificação, cada uma com motivo e resposta padrão editável.
+- `decomposeBriefing` faz **1 chamada** e devolve entregáveis com horas por papel, complexidade, premissas, exclusões, riscos, resumo e citações — tudo validado por Zod.
+- O **resumo não pode conter valores monetários** (refine no schema): preço é sempre responsabilidade do motor determinístico.
+- Pós-validações (`sanitizeDecomposition`): descarta papéis desconhecidos e entregáveis sem horas, aceita citações apenas de fontes realmente enviadas ao modelo e aplica teto de sanidade de horas.
+- Retry automático **só** para saída inválida; quota, timeout e chave ausente sobem como `LlmError` (429/504/503).
+- Modelos configuráveis: `LLM_MODEL` (default `gemini-2.5-flash-lite`), `EMBEDDING_MODEL` (`gemini-embedding-001`) e `EMBEDDING_DIM` (`768`).
+- Sem `GOOGLE_GENERATIVE_AI_API_KEY`, as rotas de IA respondem 503 com mensagem clara; o restante do app continua funcionando.
+
 ## Roadmap de PRs
 
 1. Base do Next.js + tooling ✅
@@ -66,7 +77,7 @@ pnpm build
 3. Schema multi-tenant, migração e seed da demo ✅
 4. Autenticação, sessão, onboarding e dashboard inicial ✅
 5. Configurações e rate card ✅
-6. LLM com saída estruturada (clarify + decompose)
+6. LLM com saída estruturada (clarify + decompose) ✅
 7. Base de conhecimento com pgvector (RAG)
 8. Servidor MCP com as ferramentas de domínio
 9. Orquestrador e APIs de estimativas

@@ -46,3 +46,64 @@ export const onboardingSchema = z.object({
 
 export type PricingConfigInput = z.infer<typeof pricingConfigSchema>;
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+
+// ---------------------------------------------------------------------------
+// Saídas estruturadas do LLM (validadas com Zod + pós-processadas no servidor)
+// ---------------------------------------------------------------------------
+
+export const complexitySchema = z.enum(["low", "medium", "high"]);
+
+export const clarifyQuestionSchema = z.object({
+  id: z.string().min(1).max(40),
+  question: z.string().min(8).max(300),
+  why: z.string().max(300),
+  defaultAnswer: z.string().max(500),
+});
+
+export const clarifyOutputSchema = z.object({
+  questions: z.array(clarifyQuestionSchema).max(4),
+});
+
+export const decomposeDeliverableSchema = z.object({
+  name: z.string().min(2).max(120),
+  description: z.string().min(5).max(800),
+  complexity: complexitySchema,
+  hoursByRole: z
+    .array(
+      z.object({
+        roleId: z.string().min(1),
+        hours: z.number().int().min(0).max(2_000),
+      }),
+    )
+    .min(1)
+    .max(8),
+});
+
+export const decomposeRiskSchema = z.object({
+  description: z.string().min(5).max(400),
+  impact: complexitySchema,
+  mitigation: z.string().max(400),
+});
+
+export const decomposeOutputSchema = z.object({
+  title: z.string().min(3).max(120),
+  /** String vazia quando o briefing não menciona o cliente. */
+  clientName: z.string().max(120),
+  summary: z
+    .string()
+    .min(20)
+    .max(1_200)
+    .refine((text) => !/(?:R\$|US\$|€)\s*\d/i.test(text), {
+      message: "O resumo não pode conter valores monetários; o preço é calculado pelo motor.",
+    }),
+  deliverables: z.array(decomposeDeliverableSchema).min(3).max(12),
+  assumptions: z.array(z.string().min(3).max(300)).min(1).max(12),
+  exclusions: z.array(z.string().min(3).max(300)).min(1).max(12),
+  risks: z.array(decomposeRiskSchema).min(1).max(10),
+  /** Ids das fontes fornecidas no prompt (ex.: "F1", "F2"). */
+  citations: z.array(z.string().min(1).max(20)).max(8),
+});
+
+export type ClarifyOutput = z.infer<typeof clarifyOutputSchema>;
+export type DecomposeOutput = z.infer<typeof decomposeOutputSchema>;
+export type DecomposeRisk = z.infer<typeof decomposeRiskSchema>;

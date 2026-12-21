@@ -19,6 +19,8 @@
     "db:seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "2.0.115",
+    "ai": "5.0.301",
     "better-auth": "1.7.31",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

@@ -8,13 +8,23 @@ Copiloto de escopo e precificação para software houses pequenas e médias: o t
 
 - Next.js 15 (App Router) + React 19 + TypeScript strict
 - Tailwind CSS 4
+- Postgres 16 + pgvector + Drizzle ORM
 - Vitest para testes
-- (próximas etapas) Postgres + pgvector, Drizzle, Better Auth, Gemini via AI SDK, MCP, `@react-pdf/renderer`
+- (próximas etapas) Better Auth, Gemini via AI SDK, MCP, `@react-pdf/renderer`
 
 ## Como rodar
 
 ```bash
 pnpm install
+cp .env.example .env
+
+# Banco local com pgvector
+docker compose up -d db
+
+# Schema + seed da organização demo (Aurora Software Studio)
+pnpm db:migrate
+pnpm db:seed
+
 pnpm dev        # http://localhost:3000
 ```
 
@@ -27,11 +37,19 @@ pnpm test
 pnpm build
 ```
 
+## Banco de dados
+
+- Schema em `src/lib/db/schema.ts` (multi-tenant: toda tabela de domínio tem `orgId`).
+- Migração inicial em `drizzle/0000_broad_marrow.sql` — já inclui `CREATE EXTENSION IF NOT EXISTS vector;`.
+- `pnpm db:generate` cria migração, `pnpm db:migrate` aplica e `pnpm db:push` sincroniza sem gerar arquivo.
+- `pnpm db:seed` é idempotente: recria o tenant demo, o usuário demo, 6 papéis, 10 templates de entregáveis, 7 documentos e 2 estimativas finalizadas — com totais calculados pelo motor, nunca hardcoded.
+- **Reset do demo:** `pnpm db:reset && pnpm db:seed` (apaga os schemas `public` e `drizzle`, recria e roda as migrações).
+
 ## Roadmap de PRs
 
-1. Base do Next.js + tooling (este PR)
-2. Motor determinístico de precificação + testes
-3. Schema multi-tenant, migração e seed da demo
+1. Base do Next.js + tooling ✅
+2. Motor determinístico de precificação + testes ✅
+3. Schema multi-tenant, migração e seed da demo ✅
 4. Autenticação, sessão e isolamento por organização
 5. Onboarding, rate card e configurações
 6. LLM com saída estruturada (clarify + decompose)

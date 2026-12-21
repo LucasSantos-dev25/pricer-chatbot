@@ -9,14 +9,15 @@ Copiloto de escopo e precificação para software houses pequenas e médias: o t
 - Next.js 15 (App Router) + React 19 + TypeScript strict
 - Tailwind CSS 4
 - Postgres 16 + pgvector + Drizzle ORM
+- Better Auth (e-mail/senha + sessão)
 - Vitest para testes
-- (próximas etapas) Better Auth, Gemini via AI SDK, MCP, `@react-pdf/renderer`
+- (próximas etapas) Gemini via AI SDK, MCP, `@react-pdf/renderer`
 
 ## Como rodar
 
 ```bash
 pnpm install
-cp .env.example .env
+cp .env.example .env    # preencha BETTER_AUTH_SECRET e, se quiser, DEMO_PASSWORD
 
 # Banco local com pgvector
 docker compose up -d db
@@ -45,13 +46,21 @@ pnpm build
 - `pnpm db:seed` é idempotente: recria o tenant demo, o usuário demo, 6 papéis, 10 templates de entregáveis, 7 documentos e 2 estimativas finalizadas — com totais calculados pelo motor, nunca hardcoded.
 - **Reset do demo:** `pnpm db:reset && pnpm db:seed` (apaga os schemas `public` e `drizzle`, recria e roda as migrações).
 
+## Contas e acesso
+
+- **Better Auth** com e-mail/senha (mínimo de 8 caracteres), sessão de 7 dias e plugin `nextCookies`.
+- **Login de demonstração em 1 clique:** `POST /api/auth/demo` autentica o usuário demo no servidor (criado pelo seed) e devolve os cookies de sessão — a senha nunca vai para o cliente.
+- **Onboarding em 3 passos** (`/onboarding`): empresa + cor da marca, rate card e configuração de preço, capacidade e time sugerido. Cria a organização do usuário (1 org por usuário no MVP), papéis, catálogo padrão de entregáveis e, opcionalmente, 2 cases de exemplo.
+- **Isolamento por sessão:** `requireOrg()` (páginas) e `requireOrgApi()` (route handlers) resolvem usuário e organização a partir da sessão — nunca de parâmetros do cliente.
+- `/login`, `/register` e `/onboarding` são dinâmicas (`force-dynamic`) porque leem cookies/sessão.
+
 ## Roadmap de PRs
 
 1. Base do Next.js + tooling ✅
 2. Motor determinístico de precificação + testes ✅
 3. Schema multi-tenant, migração e seed da demo ✅
-4. Autenticação, sessão e isolamento por organização
-5. Onboarding, rate card e configurações
+4. Autenticação, sessão, onboarding e dashboard inicial ✅
+5. Configurações e rate card
 6. LLM com saída estruturada (clarify + decompose)
 7. Base de conhecimento com pgvector (RAG)
 8. Servidor MCP com as ferramentas de domínio

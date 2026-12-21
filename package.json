@@ -20,9 +20,11 @@
   },
   "dependencies": {
     "better-auth": "1.7.31",
+    "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "dotenv": "17.2.3",
     "drizzle-orm": "0.44.7",
+    "lucide-react": "1.94.0",
     "next": "15.5.31",
     "pg": "8.23.1",
     "react": "19.1.10",

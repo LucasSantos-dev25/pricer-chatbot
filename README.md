@@ -54,13 +54,18 @@ pnpm build
 - **Isolamento por sessão:** `requireOrg()` (páginas) e `requireOrgApi()` (route handlers) resolvem usuário e organização a partir da sessão — nunca de parâmetros do cliente.
 - `/login`, `/register` e `/onboarding` são dinâmicas (`force-dynamic`) porque leem cookies/sessão.
 
+## Configurações
+
+- `/settings` permite editar nome e cor da marca, overhead, impostos, margem, contingência, duração da sprint, horas semanais por pessoa, rate card e pessoas sugeridas por papel.
+- `PATCH /api/settings` valida com Zod (margem + imposto < 100%), confere que todos os papéis pertencem à organização da sessão e responde **403** no tenant demo (somente leitura).
+
 ## Roadmap de PRs
 
 1. Base do Next.js + tooling ✅
 2. Motor determinístico de precificação + testes ✅
 3. Schema multi-tenant, migração e seed da demo ✅
 4. Autenticação, sessão, onboarding e dashboard inicial ✅
-5. Configurações e rate card
+5. Configurações e rate card ✅
 6. LLM com saída estruturada (clarify + decompose)
 7. Base de conhecimento com pgvector (RAG)
 8. Servidor MCP com as ferramentas de domínio

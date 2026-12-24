@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import { jsonError, readJsonBody } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
+import { hasGoogleKey } from "@/lib/llm/errors";
+import { ingestDocument } from "@/lib/rag/ingest";
 import { DEFAULT_DELIVERABLE_TEMPLATES, AURORA_KNOWLEDGE_DOCS } from "@/lib/seed/aurora";
 import { getAuthSession } from "@/lib/session";
 import { onboardingSchema } from "@/lib/validations";
@@ -107,20 +109,33 @@ export async function POST(request: Request) {
     );
   });
 
-  // 2 cases de exemplo (opcional). A indexação com embeddings entra na etapa de RAG.
+  // 2 cases de exemplo (opcional). Com chave de IA, já entram indexados.
   if (data.includeSampleKnowledge) {
     const samples = AURORA_KNOWLEDGE_DOCS.filter((doc) => doc.kind === "case").slice(0, 2);
-    if (samples.length > 0) {
-      await db.insert(schema.knowledgeDocuments).values(
-        samples.map((sample) => ({
-          orgId,
-          title: sample.title.replace("Cooperativa Aurora", data.name).replace("Logística Norte", "Cliente Exemplo"),
-          kind: sample.kind,
-          sourceType: "text" as const,
-          mime: "text/markdown",
-          content: sample.content,
-        })),
-      );
+    for (const sample of samples) {
+      if (hasGoogleKey()) {
+        try {
+          await ingestDocument(db, {
+            orgId,
+            title: sample.title.replace("Cooperativa Aurora", data.name).replace("Logística Norte", "Cliente Exemplo"),
+            kind: sample.kind,
+            sourceType: "text",
+            mime: "text/markdown",
+            content: sample.content,
+          });
+          continue;
+        } catch (error) {
+          console.warn("[onboarding] falha ao indexar case de exemplo; salvando sem embeddings:", error);
+        }
+      }
+      await db.insert(schema.knowledgeDocuments).values({
+        orgId,
+        title: sample.title,
+        kind: sample.kind,
+        sourceType: "text",
+        mime: "text/markdown",
+        content: sample.content,
+      });
     }
   }
 

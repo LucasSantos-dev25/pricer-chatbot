@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/estimates/new", label: "Nova estimativa" },
   { href: "/settings", label: "Configurações" },
 ];
 
@@ -14,7 +15,10 @@ export function NavLinks() {
   return (
     <nav className="flex items-center gap-1">
       {links.map((link) => {
-        const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+        const active =
+          link.href === "/dashboard"
+            ? pathname === "/dashboard" || pathname.startsWith("/estimates/")
+            : pathname.startsWith(link.href);
         return (
           <Link
             key={link.href}

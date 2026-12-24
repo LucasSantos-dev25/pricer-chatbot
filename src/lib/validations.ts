@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
-// Domínio: configuração de precificação e onboarding da organização
+// Domínio: configuração de precificação, papéis, entregáveis e time
 // ---------------------------------------------------------------------------
 
 export const pricingConfigSchema = z
@@ -22,6 +22,38 @@ export const pricingConfigSchema = z
       });
     }
   });
+
+export const complexitySchema = z.enum(["low", "medium", "high"]);
+
+export const roleSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(60),
+  costPerHourCents: z.number().int().positive(),
+});
+
+export const deliverableInputSchema = z.object({
+  id: z.string().min(1).optional(),
+  name: z.string().trim().min(1).max(120),
+  description: z.string().max(800).optional(),
+  complexity: complexitySchema.optional(),
+  hoursByRole: z.record(z.string(), z.number().int().min(0).max(5_000)),
+});
+
+export const teamMemberSchema = z.object({
+  roleId: z.string().min(1),
+  people: z.number().min(0).max(50),
+});
+
+export const estimateInputSchema = z.object({
+  config: pricingConfigSchema,
+  roles: z.array(roleSchema).min(1),
+  deliverables: z.array(deliverableInputSchema).min(1),
+  team: z.array(teamMemberSchema),
+});
+
+// ---------------------------------------------------------------------------
+// Onboarding / configurações da organização
+// ---------------------------------------------------------------------------
 
 export const onboardingSchema = z.object({
   name: z.string().trim().min(2, "Informe o nome da empresa.").max(80),
@@ -44,14 +76,9 @@ export const onboardingSchema = z.object({
   includeSampleKnowledge: z.boolean().optional(),
 });
 
-export type PricingConfigInput = z.infer<typeof pricingConfigSchema>;
-export type OnboardingInput = z.infer<typeof onboardingSchema>;
-
 // ---------------------------------------------------------------------------
 // Saídas estruturadas do LLM (validadas com Zod + pós-processadas no servidor)
 // ---------------------------------------------------------------------------
-
-export const complexitySchema = z.enum(["low", "medium", "high"]);
 
 export const clarifyQuestionSchema = z.object({
   id: z.string().min(1).max(40),
@@ -104,6 +131,8 @@ export const decomposeOutputSchema = z.object({
   citations: z.array(z.string().min(1).max(20)).max(8),
 });
 
+export type PricingConfigInput = z.infer<typeof pricingConfigSchema>;
+export type OnboardingInput = z.infer<typeof onboardingSchema>;
 export type ClarifyOutput = z.infer<typeof clarifyOutputSchema>;
 export type DecomposeOutput = z.infer<typeof decomposeOutputSchema>;
 export type DecomposeRisk = z.infer<typeof decomposeRiskSchema>;

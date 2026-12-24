@@ -13,7 +13,7 @@ Copiloto de escopo e precificação para software houses pequenas e médias: o t
 - Gemini via AI SDK 5 (Google AI Studio, free tier)
 - MCP (`@modelcontextprotocol/sdk`): servidor, cliente in-process e stdio
 - Vitest para testes
-- (próximas etapas) Orquestrador, `@react-pdf/renderer`
+- (próximas etapas) Chat de estimativa, painel de revisão e PDF
 
 ## Como rodar
 
@@ -90,6 +90,18 @@ pnpm build
 - **Stdio (MCP Inspector / Claude Desktop):** `pnpm mcp:dev` usa `MCP_ORG_ID` ou `MCP_ORG_SLUG` (default `aurora-demo`); o contexto lê rate card e catálogo do Postgres e usa o RAG com degradação graciosa sem chave de embeddings.
 - 9 testes em `src/lib/mcp/mcp.test.ts` cobrem registro das tools, motor real, retrieval mockado, erros de validação e `orgId` injetado no input sendo ignorado.
 
+## Estimativas: orquestração e APIs
+
+- **Fluxo determinístico** (`src/lib/estimates/orchestrator.ts`), sempre nesta ordem: MCP `get_pricing_config` → `get_deliverable_catalog` → `retrieve_similar_projects` (degrada para "sem fontes" se o RAG falhar) → LLM `decomposeBriefing` (1 geração, só horas e texto) → MCP `calculate_estimate` → `plan_schedule` → persistência com **snapshot** de config/papéis, fontes citadas e totais.
+- **Time inicial:** papéis com horas recebem as pessoas sugeridas no rate card (mínimo 1); o usuário pode ajustar depois no painel.
+- **Rotas:**
+  - `POST /api/estimates` — cria rascunho em `clarifying` (1 chamada de clarificação, até 4 perguntas com respostas padrão).
+  - `POST /api/estimates/:id/generate` — aplica respostas e gera a estimativa (`review`); em falha volta para `clarifying` sem perder o briefing.
+  - `GET /api/estimates/:id` — leitura completa; `PATCH` salva edições e recalcula os totais **no servidor** via motor; `DELETE` remove.
+  - Tudo filtrado pela organização da sessão: id de outra organização responde **404**.
+- **Rate limit** (`src/lib/rates.ts`, contagem no banco): 3 estimativas por usuário a cada 10 minutos + teto global de 30/h no tenant demo (protege a cota gratuita do LLM).
+- **Orçamento:** 1 embedding + 2 gerações de LLM por estimativa.
+
 ## Roadmap de PRs
 
 1. Base do Next.js + tooling ✅
@@ -100,7 +112,7 @@ pnpm build
 6. LLM com saída estruturada (clarify + decompose) ✅
 7. Base de conhecimento com pgvector (RAG) ✅
 8. Servidor MCP com as ferramentas de domínio ✅
-9. Orquestrador e APIs de estimativas
+9. Orquestrador e APIs de estimativas ✅
 10. Chat de nova estimativa
 11. Painel de revisão, gráficos e PDF
 12. README completo, Docker, CI e deploy

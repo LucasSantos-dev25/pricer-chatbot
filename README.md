@@ -27,6 +27,9 @@ docker compose up -d db
 pnpm db:migrate
 pnpm db:seed
 
+# Opcional (exige GOOGLE_GENERATIVE_AI_API_KEY): embeddings dos 7 documentos da Aurora
+pnpm db:seed:knowledge
+
 pnpm dev        # http://localhost:3000
 ```
 
@@ -70,6 +73,14 @@ pnpm build
 - Modelos configuráveis: `LLM_MODEL` (default `gemini-2.5-flash-lite`), `EMBEDDING_MODEL` (`gemini-embedding-001`) e `EMBEDDING_DIM` (`768`).
 - Sem `GOOGLE_GENERATIVE_AI_API_KEY`, as rotas de IA respondem 503 com mensagem clara; o restante do app continua funcionando.
 
+## Base de conhecimento (RAG)
+
+- **Ingestão** (`src/lib/rag/ingest.ts`): extrai texto → divide por seções de markdown (`##`) em chunks de ~3.200 caracteres com sobreposição → embeddings de 768 dimensões (`gemini-embedding-001`, `taskType: RETRIEVAL_DOCUMENT`) → salva `knowledge_documents` e `knowledge_chunks`.
+- **Consulta** (`src/lib/rag/retrieve.ts`): 1 embedding da consulta (`RETRIEVAL_QUERY`) → similaridade de cosseno no pgvector (`<=>`) → top 5 com score ≥ 0,35, sempre filtrado pela organização da sessão.
+- **API/UI:** em Configurações, o usuário adiciona documentos por texto colado ou upload `.md`/`.txt` (até 2 MB) e remove documentos (chunks caem em cascata). No tenant demo a base é somente leitura e, sem chave do Google, a indexação responde 503.
+- **Seed:** `pnpm db:seed` grava os 7 documentos sem embeddings (para o app funcionar sem chave); `pnpm db:seed:knowledge` reindexa a base da Aurora com embeddings atuais. Novas organizações têm os 2 cases de exemplo indexados no onboarding quando há chave.
+- **Segurança:** trechos recuperados entram no prompt como dados não confiáveis (delimitados e com instrução para ignorar comandos), e citações só valem se apontarem para fontes realmente enviadas ao modelo.
+
 ## Roadmap de PRs
 
 1. Base do Next.js + tooling ✅
@@ -78,7 +89,7 @@ pnpm build
 4. Autenticação, sessão, onboarding e dashboard inicial ✅
 5. Configurações e rate card ✅
 6. LLM com saída estruturada (clarify + decompose) ✅
-7. Base de conhecimento com pgvector (RAG)
+7. Base de conhecimento com pgvector (RAG) ✅
 8. Servidor MCP com as ferramentas de domínio
 9. Orquestrador e APIs de estimativas
 10. Chat de nova estimativa

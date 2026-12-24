@@ -17,10 +17,12 @@
     "db:push": "drizzle-kit push",
     "db:reset": "tsx scripts/reset.ts",
     "db:seed": "tsx scripts/seed.ts",
-    "db:seed:knowledge": "tsx scripts/seed-knowledge.ts"
+    "db:seed:knowledge": "tsx scripts/seed-knowledge.ts",
+    "mcp:dev": "tsx mcp-server/index.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "2.0.115",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "ai": "5.0.301",
     "better-auth": "1.7.31",
     "class-variance-authority": "0.7.1",

@@ -11,8 +11,9 @@ Copiloto de escopo e precificação para software houses pequenas e médias: o t
 - Postgres 16 + pgvector + Drizzle ORM
 - Better Auth (e-mail/senha + sessão)
 - Gemini via AI SDK 5 (Google AI Studio, free tier)
+- MCP (`@modelcontextprotocol/sdk`): servidor, cliente in-process e stdio
 - Vitest para testes
-- (próximas etapas) MCP, `@react-pdf/renderer`
+- (próximas etapas) Orquestrador, `@react-pdf/renderer`
 
 ## Como rodar
 
@@ -81,6 +82,14 @@ pnpm build
 - **Seed:** `pnpm db:seed` grava os 7 documentos sem embeddings (para o app funcionar sem chave); `pnpm db:seed:knowledge` reindexa a base da Aurora com embeddings atuais. Novas organizações têm os 2 cases de exemplo indexados no onboarding quando há chave.
 - **Segurança:** trechos recuperados entram no prompt como dados não confiáveis (delimitados e com instrução para ignorar comandos), e citações só valem se apontarem para fontes realmente enviadas ao modelo.
 
+## MCP: ferramentas de domínio
+
+- O servidor MCP (`src/lib/mcp/server.ts`) registra **5 tools** com contrato Zod (`src/lib/mcp/tools.ts`): `get_pricing_config`, `get_deliverable_catalog`, `retrieve_similar_projects`, `calculate_estimate` e `plan_schedule`.
+- **Nenhuma tool aceita `orgId`**: o tenant vem do contexto injetado pela conexão (`McpContext`). `calculate_estimate` e `plan_schedule` chamam o motor determinístico; erros de validação viram resposta estruturada sem derrubar o servidor.
+- **App:** `InProcessMcpClient` conecta `Client` e `Server` via `InMemoryTransport` — JSON-RPC real (`tools/list`, `tools/call`), sem porta nem processo extra.
+- **Stdio (MCP Inspector / Claude Desktop):** `pnpm mcp:dev` usa `MCP_ORG_ID` ou `MCP_ORG_SLUG` (default `aurora-demo`); o contexto lê rate card e catálogo do Postgres e usa o RAG com degradação graciosa sem chave de embeddings.
+- 9 testes em `src/lib/mcp/mcp.test.ts` cobrem registro das tools, motor real, retrieval mockado, erros de validação e `orgId` injetado no input sendo ignorado.
+
 ## Roadmap de PRs
 
 1. Base do Next.js + tooling ✅
@@ -90,7 +99,7 @@ pnpm build
 5. Configurações e rate card ✅
 6. LLM com saída estruturada (clarify + decompose) ✅
 7. Base de conhecimento com pgvector (RAG) ✅
-8. Servidor MCP com as ferramentas de domínio
+8. Servidor MCP com as ferramentas de domínio ✅
 9. Orquestrador e APIs de estimativas
 10. Chat de nova estimativa
 11. Painel de revisão, gráficos e PDF

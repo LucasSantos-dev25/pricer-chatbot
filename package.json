@@ -23,6 +23,7 @@
   "dependencies": {
     "@ai-sdk/google": "2.0.115",
     "@modelcontextprotocol/sdk": "1.32.3",
+    "@react-pdf/renderer": "4.9.2",
     "ai": "5.0.301",
     "better-auth": "1.7.31",
     "class-variance-authority": "0.7.1",

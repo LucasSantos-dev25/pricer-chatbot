@@ -17,5 +17,26 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build: .
+    container_name: pricer-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/pricer
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-troque-por-um-segredo-forte-com-32-caracteres}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.5-flash-lite}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-768}
+      DEMO_EMAIL: ${DEMO_EMAIL:-demo@pricer.local}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo-pricer-123}
+    ports:
+      - "3000:3000"
+
 volumes:
   pricer_pgdata:

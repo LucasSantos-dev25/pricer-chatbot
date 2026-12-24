@@ -16,7 +16,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:reset": "tsx scripts/reset.ts",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "db:seed:knowledge": "tsx scripts/seed-knowledge.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "2.0.115",

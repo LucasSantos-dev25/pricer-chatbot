@@ -23,6 +23,7 @@
   "dependencies": {
     "@ai-sdk/google": "2.0.115",
     "@modelcontextprotocol/sdk": "1.32.3",
+    "@react-pdf/renderer": "4.9.2",
     "ai": "5.0.301",
     "better-auth": "1.7.31",
     "class-variance-authority": "0.7.1",
@@ -34,6 +35,7 @@
     "pg": "8.23.1",
     "react": "19.1.10",
     "react-dom": "19.1.10",
+    "recharts": "3.11.3",
     "tailwind-merge": "3.3.1",
     "zod": "4.6.7"
   },

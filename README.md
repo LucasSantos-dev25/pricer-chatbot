@@ -13,7 +13,7 @@ Copiloto de escopo e precificação para software houses pequenas e médias: o t
 - Gemini via AI SDK 5 (Google AI Studio, free tier)
 - MCP (`@modelcontextprotocol/sdk`): servidor, cliente in-process e stdio
 - Vitest para testes
-- (próximas etapas) Chat de estimativa, painel de revisão e PDF
+- (próxima etapa) Painel de revisão e PDF
 
 ## Como rodar
 
@@ -102,6 +102,14 @@ pnpm build
 - **Rate limit** (`src/lib/rates.ts`, contagem no banco): 3 estimativas por usuário a cada 10 minutos + teto global de 30/h no tenant demo (protege a cota gratuita do LLM).
 - **Orçamento:** 1 embedding + 2 gerações de LLM por estimativa.
 
+## Chat de nova estimativa
+
+- `/estimates/new` conduz o fluxo em **3 fases**: briefing (com botão de briefing de exemplo) → clarificação (até 4 perguntas com motivo e resposta padrão editável, ou mensagem de que não há perguntas) → geração com etapas de progresso nomeadas (RAG, LLM, motor).
+- **Retomada de rascunho:** `?draft=<uuid>` reabre estimativas em `clarifying`/`generating` da própria organização; ids de outra organização ou inexistentes são ignorados.
+- Editar o briefing descarta o rascunho (`DELETE`) e volta à fase inicial; erros mostram alerta com opção de tentar novamente.
+- O chat usa `fetch` direto nas rotas de estimativas e, ao concluir a geração, leva ao painel de revisão da estimativa.
+- Avisos de LGPD/free tier e de modo demonstração ficam visíveis no painel lateral.
+
 ## Roadmap de PRs
 
 1. Base do Next.js + tooling ✅
@@ -113,6 +121,6 @@ pnpm build
 7. Base de conhecimento com pgvector (RAG) ✅
 8. Servidor MCP com as ferramentas de domínio ✅
 9. Orquestrador e APIs de estimativas ✅
-10. Chat de nova estimativa
+10. Chat de nova estimativa ✅
 11. Painel de revisão, gráficos e PDF
 12. README completo, Docker, CI e deploy

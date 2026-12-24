@@ -12,8 +12,9 @@ Copiloto de escopo e precificação para software houses pequenas e médias: o t
 - Better Auth (e-mail/senha + sessão)
 - Gemini via AI SDK 5 (Google AI Studio, free tier)
 - MCP (`@modelcontextprotocol/sdk`): servidor, cliente in-process e stdio
+- `@react-pdf/renderer` (PDF server-side) e Recharts (gráficos)
 - Vitest para testes
-- (próxima etapa) Painel de revisão e PDF
+- (próxima etapa) Docker, deploy e README final
 
 ## Como rodar
 
@@ -110,6 +111,15 @@ pnpm build
 - O chat usa `fetch` direto nas rotas de estimativas e, ao concluir a geração, leva ao painel de revisão da estimativa.
 - Avisos de LGPD/free tier e de modo demonstração ficam visíveis no painel lateral.
 
+## Painel de revisão, gráficos e PDF
+
+- **Dashboard:** lista as estimativas da organização com status, cliente, preço, horas e prazo; cards de total, ticket médio e horas ajustadas; atalho para nova estimativa e exclusão por linha.
+- **`/estimates/:id`** (`src/components/estimate/estimate-workspace.tsx`): KPIs de preço/faixa/cronograma, resumo, abas de premissas, exclusões, riscos e fontes citadas, e gráficos Recharts de composição de custos e horas por papel/entregável.
+- **Edição com recálculo ao vivo:** título, cliente, entregáveis (horas por papel e complexidade) e pessoas por papel recalculam no cliente com o mesmo motor determinístico; `PATCH /api/estimates/:id` salva e recalcula **no servidor**, com aviso de alterações não salvas e validações do motor na tela.
+- **Finalização:** muda o status para `final` (`finalizedAt`); a página de rascunho em `clarifying`/`generating` redireciona de volta ao chat.
+- **PDF na hora:** `GET /api/estimates/:id/pdf` renderiza com `@react-pdf/renderer` (Node, fontes Helvetica embutidas) respeitando a cor da marca — capa, resumo, preço/faixa, composição, cronograma, premissas, exclusões, riscos, fontes, numeração de páginas e aviso de não vinculante. Retorna 409 se a estimativa não foi gerada e 404 para outra organização.
+- **Isolamento:** páginas e rotas usam `id + orgId` da sessão; ids inválidos/de outra organização caem na página 404 global.
+
 ## Roadmap de PRs
 
 1. Base do Next.js + tooling ✅
@@ -122,5 +132,5 @@ pnpm build
 8. Servidor MCP com as ferramentas de domínio ✅
 9. Orquestrador e APIs de estimativas ✅
 10. Chat de nova estimativa ✅
-11. Painel de revisão, gráficos e PDF
+11. Painel de revisão, gráficos e PDF ✅
 12. README completo, Docker, CI e deploy

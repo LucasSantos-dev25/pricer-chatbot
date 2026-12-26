@@ -452,5 +452,3 @@ Roadmap: convite de membros, PDF na base de conhecimento, fallback de provedor, 
 6. Criar uma segunda conta, concluir o onboarding e confirmar que não é possível abrir estimativas ou documentos da outra organização (404).
 
 ---
-
-Feito como projeto de portfólio. Feedback e sugestões são bem-vindos.
